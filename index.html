@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#070508" />
+  <meta name="description" content="Giftiee – A cinematic, interactive 3D romantic New Year 2027 surprise made with endless love." />
+  <title>Giftiee – A Surprise for My Baby ❤️</title>
+
+  <!-- Google Fonts: Romantic Cursive, Editorial Serif, Clean UI Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="state-loading">
+  <!-- SVG Patterns & Gradients (reusable across envelope, wax seal, borders) -->
+  <svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true">
+    <defs>
+      <!-- Heart-patterned inner envelope lining -->
+      <pattern id="heartLiningPattern" width="38" height="38" patternUnits="userSpaceOnUse">
+        <rect width="38" height="38" fill="#2d081a" />
+        <path
+          d="M19 29.2C19 29.2 8.2 22.3 8.2 14.8C8.2 11.2 11 8.5 14.4 8.5C16.5 8.5 18.2 9.6 19 11.1C19.8 9.6 21.5 8.5 23.6 8.5C27 8.5 29.8 11.2 29.8 14.8C29.8 22.3 19 29.2 19 29.2Z"
+          fill="rgba(255, 77, 141, 0.24)"
+          stroke="rgba(255, 179, 92, 0.34)"
+          stroke-width="0.9"
+        />
+        <circle cx="5" cy="5" r="1.1" fill="rgba(255, 179, 92, 0.35)" />
+        <circle cx="33" cy="33" r="1.1" fill="rgba(255, 179, 92, 0.35)" />
+        <path
+          d="M4 31c0 0 2-1.4 2-2.7 0-.7-.5-1.2-1.1-1.2-.4 0-.7.2-.9.5-.2-.3-.5-.5-.9-.5-.6 0-1.1.5-1.1 1.2C2 29.6 4 31 4 31z"
+          fill="rgba(255, 77, 141, 0.35)"
+        />
+      </pattern>
+
+      <!-- Wax seal crimson gradient -->
+      <radialGradient id="waxSealGrad" cx="35%" cy="30%" r="70%">
+        <stop offset="0%" stop-color="#ff6b9d" />
+        <stop offset="28%" stop-color="#c9184a" />
+        <stop offset="72%" stop-color="#8b0d38" />
+        <stop offset="100%" stop-color="#4e041e" />
+      </radialGradient>
+
+      <!-- Rose gold metallic gradient -->
+      <linearGradient id="roseGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#ffe1b6" />
+        <stop offset="45%" stop-color="#ffb35c" />
+        <stop offset="78%" stop-color="#ff4d8d" />
+        <stop offset="100%" stop-color="#a31346" />
+      </linearGradient>
+
+      <!-- Paper grain texture -->
+      <filter id="paperNoise" x="0%" y="0%" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch" />
+        <feColorMatrix type="saturate" values="0" />
+        <feComponentTransfer>
+          <feFuncA type="linear" slope="0.06" />
+        </feComponentTransfer>
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- Global Background Layers -->
+  <canvas id="skyCanvas" class="bg-canvas" aria-hidden="true"></canvas>
+  <div class="ambient-nebula" aria-hidden="true"></div>
+  <div class="vignette-overlay" aria-hidden="true"></div>
+
+  <!-- Optional custom audio element (used if config.musicUrl is set) -->
+  <audio id="customAudio" loop preload="none"></audio>
+
+  <!-- Loading Screen -->
+  <div id="loadingScreen" class="loading-screen" role="status" aria-live="polite">
+    <div class="loading-emblem">
+      <div class="loading-ring ring-a"></div>
+      <div class="loading-ring ring-b"></div>
+      <div class="loading-heart" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="52" height="52">
+          <path
+            d="M32 54.5C32 54.5 9 40.3 9 23.6C9 15.8 15.2 10 22.4 10C26.9 10 30.2 12.2 32 15.5C33.8 12.2 37.1 10 41.6 10C48.8 10 55 15.8 55 23.6C55 40.3 32 54.5 32 54.5Z"
+            fill="url(#roseGoldGrad)"
+          />
+        </svg>
+      </div>
+    </div>
+    <p class="loading-brand cursive-font">Giftiee</p>
+    <p class="loading-caption">Wrapping your New Year 2027 surprise…</p>
+    <div class="loading-progress"><span id="loadingBar"></span></div>
+  </div>
+
+  <!-- Minimal Premium Header -->
+  <header id="siteHeader" class="site-header">
+    <a href="#scene-entrance" class="brand-link" aria-label="Giftiee Home">
+      <span class="brand-heart" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="22" height="22">
+          <path
+            d="M16 27.5C16 27.5 4.2 19.9 4.2 11.7C4.2 7.8 7.3 4.8 11 4.8C13.3 4.8 15.1 6 16 7.7C16.9 6 18.7 4.8 21 4.8C24.7 4.8 27.8 7.8 27.8 11.7C27.8 19.9 16 27.5 16 27.5Z"
+            fill="url(#roseGoldGrad)"
+          />
+        </svg>
+      </span>
+      <span class="brand-name cursive-font" data-config="websiteName">Giftiee</span>
+    </a>
+
+    <nav class="header-nav" aria-label="Primary navigation">
+      <a href="#memories" class="nav-link" id="navMemories">Our Memories</a>
+      <button
+        type="button"
+        id="soundToggle"
+        class="sound-btn"
+        aria-label="Toggle romantic background music"
+        aria-pressed="false"
+        title="Toggle sound"
+      >
+        <span class="sound-waves" aria-hidden="true">
+          <i></i><i></i><i></i>
+        </span>
+        <span class="sound-label">Sound Off</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- Main Cinematic Journey -->
+  <main id="mainExperience">
+
+    <!-- =========================================================
+         SCENE 1 & 2: CINEMATIC ENVELOPE ENTRANCE + COUNTDOWN OPEN
+         ========================================================= -->
+    <section id="scene-entrance" class="scene scene-entrance is-active" aria-label="New Year 2027 Envelope Surprise">
+      <!-- Dedicated FX Canvas for Swirling Particle Envelope Assembly & Explosions -->
+      <canvas id="envelopeFxCanvas" class="scene-fx-canvas" aria-hidden="true"></canvas>
+
+      <div class="entrance-inner">
+        <div class="hero-copy" id="heroCopy">
+          <p class="eyebrow-tag">
+            <span class="dot"></span>
+            <span id="eyebrowText">A New Year 2027 Surprise</span>
+            <span class="dot"></span>
+          </p>
+          <h1 class="hero-heading cursive-font" id="heroHeading">Happy New Year, My Baby ❤️</h1>
+          <p class="hero-subtitle" id="heroSubtitle">
+            A new year, a new chapter, and one wish that stays the same — you and me, together. ✨
+          </p>
+        </div>
+
+        <!-- 3D Envelope Stage -->
+        <div class="envelope-stage" id="envelopeStage">
+          <!-- Warm halo behind envelope -->
+          <div class="envelope-halo" aria-hidden="true"></div>
+
+          <!-- Floating decorative mini hearts around envelope -->
+          <div class="envelope-floating-hearts" aria-hidden="true">
+            <span class="fh fh-1">♥</span>
+            <span class="fh fh-2">♥</span>
+            <span class="fh fh-3">✦</span>
+            <span class="fh fh-4">♥</span>
+            <span class="fh fh-5">✧</span>
+            <span class="fh fh-6">♥</span>
+          </div>
+
+          <!-- Countdown Overlay (Scene 2) -->
+          <div id="countdownOverlay" class="countdown-overlay" aria-live="assertive" aria-hidden="true">
+            <div class="countdown-ring"></div>
+            <div class="countdown-ring ring-delay"></div>
+            <span id="countdownNumber" class="countdown-number">3</span>
+          </div>
+
+          <!-- Realistic 3D Envelope -->
+          <div class="envelope-float-wrap" id="envelopeFloatWrap">
+            <div class="envelope-3d" id="envelope3d">
+              <!-- Back shell of envelope -->
+              <div class="env-back">
+                <div class="env-texture"></div>
+              </div>
+
+              <!-- Inner heart-patterned lining visible when flap opens -->
+              <div class="env-lining" aria-hidden="true">
+                <svg class="env-lining-svg" viewBox="0 0 400 270" preserveAspectRatio="none">
+                  <rect width="400" height="270" fill="url(#heartLiningPattern)" />
+                  <rect x="6" y="6" width="388" height="258" fill="none" stroke="rgba(255,179,92,0.28)" stroke-width="1.2" rx="4" />
+                </svg>
+              </div>
+
+              <!-- Square Photo Card sliding upwards out of envelope (Scene 2) -->
+              <div class="env-photo-card" id="envPhotoCard" aria-hidden="true">
+                <div class="photo-card-inner">
+                  <div class="photo-card-media">
+                    <img id="envPhotoImg" src="assets/photo4.jpg" alt="My favorite memory" />
+                  </div>
+                  <div class="photo-card-caption">
+                    <span class="cursive-font">Forever My Favorite View</span>
+                    <span class="heart-accent">♥</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Left & Right & Bottom folded envelope pocket flaps -->
+              <div class="env-pocket">
+                <div class="env-side env-left"></div>
+                <div class="env-side env-right"></div>
+                <div class="env-bottom">
+                  <div class="env-gold-trim"></div>
+                </div>
+                <div class="env-front-label" id="envFrontLabel">
+                  <span class="env-postmark" aria-hidden="true">
+                    <small>NY</small>
+                    <strong id="envStampYear">2027</strong>
+                  </span>
+                  <span class="env-script cursive-font" id="envRecipientLabel">For My Baby</span>
+                  <span class="env-tagline">sealed with all my love</span>
+                </div>
+              </div>
+
+              <!-- Top 3D rotating flap -->
+              <div class="env-flap-wrap" id="envFlapWrap">
+                <div class="env-flap-face env-flap-front">
+                  <svg class="flap-svg" viewBox="0 0 420 175" preserveAspectRatio="none" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="flapGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#4e102e" />
+                        <stop offset="55%" stop-color="#35091e" />
+                        <stop offset="100%" stop-color="#220514" />
+                      </linearGradient>
+                    </defs>
+                    <path d="M0,0 L420,0 L216,162 Q210,168 204,162 Z" fill="url(#flapGrad)" stroke="rgba(255,77,141,0.5)" stroke-width="1.5" />
+                    <path d="M18,6 L402,6 L210,148 Z" fill="none" stroke="rgba(255,179,92,0.35)" stroke-width="1" stroke-dasharray="4 3" />
+                  </svg>
+                </div>
+                <div class="env-flap-face env-flap-back">
+                  <svg class="flap-svg" viewBox="0 0 420 175" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M0,0 L420,0 L216,162 Q210,168 204,162 Z" fill="url(#heartLiningPattern)" stroke="rgba(255,179,92,0.45)" stroke-width="1.2" />
+                  </svg>
+                </div>
+              </div>
+
+              <!-- Realistic 3D Red Wax Seal with Break Animation -->
+              <button
+                type="button"
+                class="wax-seal"
+                id="waxSeal"
+                aria-label="Break wax seal to open surprise"
+              >
+                <span class="seal-glow" aria-hidden="true"></span>
+                <span class="seal-half seal-left" aria-hidden="true">
+                  <svg viewBox="0 0 100 100" width="84" height="84">
+                    <defs>
+                      <clipPath id="leftSealClip">
+                        <path d="M0,0 L50,0 L46,24 L54,48 L47,74 L51,100 L0,100 Z" />
+                      </clipPath>
+                    </defs>
+                    <g clip-path="url(#leftSealClip)">
+                      <path
+                        d="M50,4 C60,2 69,7 75,13 C84,18 93,28 94,40 C97,50 93,64 87,73 C80,85 69,92 57,95 C47,98 35,95 25,88 C15,82 7,71 5,58 C3,45 8,31 16,21 C24,11 36,6 50,4 Z"
+                        fill="url(#waxSealGrad)"
+                        stroke="#4a041d"
+                        stroke-width="2"
+                      />
+                      <circle cx="50" cy="50" r="34" fill="none" stroke="rgba(255,179,92,0.42)" stroke-width="1.8" />
+                      <circle cx="50" cy="50" r="31" fill="rgba(90,6,34,0.35)" />
+                      <path
+                        d="M50,69 C50,69 29,56.5 29,42.5 C29,35.5 34.4,30 41,30 C45,30 48.2,32 50,35.2 C51.8,32 55,30 59,30 C65.6,30 71,35.5 71,42.5 C71,56.5 50,69 50,69 Z"
+                        fill="#ff87b2"
+                        stroke="#630827"
+                        stroke-width="1.3"
+                      />
+                    </g>
+                  </svg>
+                </span>
+                <span class="seal-half seal-right" aria-hidden="true">
+                  <svg viewBox="0 0 100 100" width="84" height="84">
+                    <defs>
+                      <clipPath id="rightSealClip">
+                        <path d="M50,0 L100,0 L100,100 L51,100 L47,74 L54,48 L46,24 Z" />
+                      </clipPath>
+                    </defs>
+                    <g clip-path="url(#rightSealClip)">
+                      <path
+                        d="M50,4 C60,2 69,7 75,13 C84,18 93,28 94,40 C97,50 93,64 87,73 C80,85 69,92 57,95 C47,98 35,95 25,88 C15,82 7,71 5,58 C3,45 8,31 16,21 C24,11 36,6 50,4 Z"
+                        fill="url(#waxSealGrad)"
+                        stroke="#4a041d"
+                        stroke-width="2"
+                      />
+                      <circle cx="50" cy="50" r="34" fill="none" stroke="rgba(255,179,92,0.42)" stroke-width="1.8" />
+                      <circle cx="50" cy="50" r="31" fill="rgba(90,6,34,0.35)" />
+                      <path
+                        d="M50,69 C50,69 29,56.5 29,42.5 C29,35.5 34.4,30 41,30 C45,30 48.2,32 50,35.2 C51.8,32 55,30 59,30 C65.6,30 71,35.5 71,42.5 C71,56.5 50,69 50,69 Z"
+                        fill="#ff87b2"
+                        stroke="#630827"
+                        stroke-width="1.3"
+                      />
+                    </g>
+                  </svg>
+                </span>
+                <span class="seal-crack" aria-hidden="true"></span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="entrance-actions" id="entranceActions">
+          <button type="button" id="openSurpriseBtn" class="btn-primary">
+            <span class="btn-shimmer" aria-hidden="true"></span>
+            <span id="openBtnLabel">Open Your Surprise 💌</span>
+          </button>
+          <p class="sound-hint">Tap the seal or button — turn sound on for the full magic</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCENE 3: ROMANTIC LOVE LETTER
+         ========================================================= -->
+    <section id="scene-letter" class="scene scene-letter" aria-label="Love Letter">
+      <div class="section-shell">
+        <div class="scene-badge">
+          <span>Chapter One • Straight From My Heart</span>
+        </div>
+
+        <article class="letter-card" id="letterCard">
+          <div class="letter-paper-texture" aria-hidden="true"></div>
+          <div class="letter-inner-border" aria-hidden="true"></div>
+
+          <!-- Corner Flourishes -->
+          <span class="corner-ornament tl" aria-hidden="true"></span>
+          <span class="corner-ornament tr" aria-hidden="true"></span>
+          <span class="corner-ornament bl" aria-hidden="true"></span>
+          <span class="corner-ornament br" aria-hidden="true"></span>
+
+          <div class="letter-header">
+            <div class="letter-photo-frame" id="letterPhotoFrame" role="button" tabindex="0" aria-label="View framed memory photo">
+              <span class="photo-pin" aria-hidden="true"></span>
+              <div class="letter-photo-crop">
+                <img id="letterPhotoImg" src="assets/photo3.jpg" alt="My dearest memory" />
+              </div>
+              <span class="letter-photo-tag cursive-font">Always Yours</span>
+            </div>
+
+            <div class="letter-title-block">
+              <span class="letter-date-chip">December 31 → January 1, <span data-config="year">2027</span></span>
+              <h2 class="letter-heading cursive-font">A Letter For You, Baby</h2>
+              <div class="letter-divider" aria-hidden="true">
+                <span></span><i class="divider-heart">♥</i><span></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Typewriter Letter Body -->
+          <div class="letter-body serif-font" id="letterBody" aria-live="polite">
+            <div id="letterTypedContent"></div>
+            <span class="type-cursor" id="typeCursor" aria-hidden="true"></span>
+          </div>
+
+          <!-- Soft glowing heart animation revealed after final signature -->
+          <div class="letter-final-heart" id="letterFinalHeart" aria-hidden="true">
+            <div class="pulse-ring"></div>
+            <svg viewBox="0 0 64 64" width="44" height="44">
+              <path
+                d="M32 54.5C32 54.5 9 40.3 9 23.6C9 15.8 15.2 10 22.4 10C26.9 10 30.2 12.2 32 15.5C33.8 12.2 37.1 10 41.6 10C48.8 10 55 15.8 55 23.6C55 40.3 32 54.5 32 54.5Z"
+                fill="url(#roseGoldGrad)"
+              />
+            </svg>
+          </div>
+
+          <div class="letter-controls">
+            <button type="button" id="revealFullLetterBtn" class="btn-subtle">
+              Show full letter instantly
+            </button>
+          </div>
+        </article>
+
+        <div class="scene-next-row">
+          <button type="button" id="toMemoriesBtn" class="btn-primary">
+            <span class="btn-shimmer" aria-hidden="true"></span>
+            <span>Our Four Memories ↓</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCENE 4: FOUR-PHOTO ROMANTIC MEMORIES GALLERY
+         ========================================================= -->
+    <section id="memories" class="scene scene-memories" aria-label="Our Memories Photo Gallery">
+      <div class="section-shell">
+        <div class="gallery-header">
+          <div class="scene-badge">
+            <span>Chapter Two • Our Memories</span>
+          </div>
+          <h2 class="gallery-heading cursive-font">Four Moments, Forever Mine</h2>
+          <p class="gallery-subtitle">
+            Tap any photo to open it in full screen, or hover to feel it come alive. Every single frame holds my heart.
+          </p>
+        </div>
+
+        <!-- Exactly Four Interactive 3D Photo Slots -->
+        <div class="memories-grid" id="memoriesGrid">
+          <!-- Populated cleanly via JS using config.photos -->
+        </div>
+
+        <!-- Owner-Friendly Photo Customization Drawer (4 Separate Upload Controls) -->
+        <div class="customize-wrap">
+          <button
+            type="button"
+            id="toggleUploadPanelBtn"
+            class="btn-glass-sm"
+            aria-expanded="false"
+            aria-controls="uploadPanel"
+          >
+            <span>📷 Personalize the 4 Photos</span>
+          </button>
+
+          <div id="uploadPanel" class="upload-panel" hidden>
+            <p class="upload-panel-note">
+              Replace any of the four memories below (supports JPG, JPEG, PNG, and WEBP). Your changes preview immediately across the gallery, letter, and sky lantern.
+            </p>
+            <div class="upload-grid" id="uploadControlsGrid">
+              <!-- 4 separate file inputs populated via JS -->
+            </div>
+            <div class="upload-panel-actions">
+              <button type="button" id="resetPhotosBtn" class="btn-subtle">
+                Reset to Original 4 Photos
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="scene-next-row">
+          <button type="button" id="continueToLanternBtn" class="btn-primary">
+            <span class="btn-shimmer" aria-hidden="true"></span>
+            <span>Continue ✨</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCENE 5: LETTER-TO-LANTERN TRANSFORMATION
+         ========================================================= -->
+    <section id="scene-lantern" class="scene scene-lantern" aria-label="Letter to Sky Lantern Transformation">
+      <canvas id="lanternMorphCanvas" class="scene-fx-canvas" aria-hidden="true"></canvas>
+
+      <div class="lantern-stage">
+        <div class="lantern-header">
+          <div class="scene-badge">
+            <span>Chapter Three • A Wish Rising to 2027</span>
+          </div>
+          <h2 class="lantern-heading cursive-font" id="lanternHeading">Sending My Letter To The Stars…</h2>
+          <p class="lantern-sub" id="lanternSub">Watch every word turn into warm light and rise with our favorite memory.</p>
+        </div>
+
+        <!-- Dissolving Letter Ghost (visually dissolves into canvas particles) -->
+        <div class="morph-letter-echo" id="morphLetterEcho" aria-hidden="true">
+          <div class="echo-paper serif-font">
+            <p class="echo-salutation">My Dearest Baby, ❤️✨</p>
+            <p class="echo-snippet">
+              "I love you, I love you, I love you forever! ❤️♾️<br />
+              Main tumhara saath kabhi nahi chhodunga — har mushkil aur har problem mein."
+            </p>
+            <p class="echo-sign cursive-font">Hamesha tumhara, Tumhara Baby</p>
+          </div>
+        </div>
+
+        <!-- Giant Luminous 3D Sky Lantern revealed by the morphing particles -->
+        <div class="hero-lantern-wrap" id="heroLanternWrap">
+          <div class="lantern-aura" aria-hidden="true"></div>
+          <div class="hero-lantern-3d" id="heroLantern3d">
+            <div class="lantern-top-ring"></div>
+            <div class="lantern-body">
+              <div class="lantern-rib rib-1"></div>
+              <div class="lantern-rib rib-2"></div>
+              <div class="lantern-photo-window">
+                <img id="lanternPhotoImg" src="assets/photo4.jpg" alt="Our glowing memory inside the lantern" />
+                <div class="lantern-photo-tint"></div>
+              </div>
+              <div class="lantern-inner-glow"></div>
+            </div>
+            <div class="lantern-bottom-rim">
+              <div class="lantern-flame-core"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lantern-controls">
+          <button type="button" id="replayLanternBtn" class="btn-glass-sm">
+            ↺ Replay Transformation
+          </button>
+          <button type="button" id="toFinaleBtn" class="btn-primary">
+            <span class="btn-shimmer" aria-hidden="true"></span>
+            <span>Enter 2027 Finale 🎆</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCENE 6: GRAND NEW YEAR 2027 FINALE
+         ========================================================= -->
+    <section id="scene-finale" class="scene scene-finale" aria-label="Grand New Year 2027 Finale">
+      <div class="finale-horizon-glow" aria-hidden="true"></div>
+
+      <div class="finale-content">
+        <p class="finale-year-chip" aria-label="Year 2027">
+          <span>✦</span> <span id="finaleYear">2027</span> <span>✦</span>
+        </p>
+
+        <h2 class="finale-heading cursive-font" id="finalHeading">to 2027, together ❤️</h2>
+
+        <p class="finale-subtitle" id="finalSubtitle">New year. Same us. Endless love. ♾️</p>
+
+        <div class="finale-divider" aria-hidden="true">
+          <span></span>
+          <svg viewBox="0 0 24 24" width="22" height="22">
+            <path
+              d="M12 21s-8-5.1-8-10.7C4 7.2 6.5 5 9.2 5c1.7 0 2.8.9 2.8.9S13.1 5 14.8 5C17.5 5 20 7.2 20 10.3 20 15.9 12 21 12 21z"
+              fill="url(#roseGoldGrad)"
+            />
+          </svg>
+          <span></span>
+        </div>
+
+        <p class="finale-message serif-font" id="finalMessage">
+          Every new year, every new day, I choose you. ❤️
+        </p>
+
+        <p class="finale-tap-hint">Tap anywhere in the sky to launch a firework for us 🎆</p>
+
+        <div class="finale-actions">
+          <button type="button" id="launchWishBtn" class="btn-glass-sm">
+            🎆 Launch Heart Firework
+          </button>
+          <button type="button" id="replaySurpriseBtn" class="btn-primary">
+            <span class="btn-shimmer" aria-hidden="true"></span>
+            <span>Replay Our Surprise ↺</span>
+          </button>
+        </div>
+
+        <footer class="finale-footer">
+          <span class="cursive-font">Giftiee</span>
+          <span class="footer-dot">•</span>
+          <span>Made with endless love for <strong id="footerRecipient">Baby</strong></span>
+        </footer>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Full-Screen Lightbox Modal -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Photo Lightbox" hidden>
+    <div class="lightbox-backdrop" id="lightboxBackdrop"></div>
+    <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Close photo viewer">×</button>
+    <button type="button" class="lightbox-nav prev" id="lightboxPrev" aria-label="Previous photo">‹</button>
+    <button type="button" class="lightbox-nav next" id="lightboxNext" aria-label="Next photo">›</button>
+
+    <figure class="lightbox-figure">
+      <div class="lightbox-img-frame">
+        <img id="lightboxImg" src="" alt="" />
+      </div>
+      <figcaption class="lightbox-caption">
+        <span class="lightbox-counter" id="lightboxCounter">01 / 04</span>
+        <strong id="lightboxTitle" class="cursive-font"></strong>
+        <span id="lightboxSub"></span>
+      </figcaption>
+    </figure>
+  </div>
+
+  <!-- Optional GSAP 3 (gracefully enhances timelines; full native fallback if offline) -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+  <script src="config.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
